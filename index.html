@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>佐賀弁(西部)翻訳アプリ</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  background: linear-gradient(135deg, #e8f5e9 0%, #fff3e0 100%);
+  min-height: 100vh;
+  padding: 16px;
+  color: #2c2c2c;
+}
+.container { max-width: 600px; margin: 0 auto; }
+header { text-align: center; padding: 20px 0 12px; }
+header h1 { font-size: 22px; color: #2e7d32; margin-bottom: 4px; }
+header p { font-size: 12px; color: #777; }
+
+/* タブ */
+.mode-toggle {
+  display: flex;
+  background: #fff;
+  border-radius: 12px;
+  padding: 4px;
+  margin: 16px 0 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  gap: 3px;
+}
+.mode-toggle button {
+  flex: 1;
+  padding: 10px 4px;
+  border: none;
+  background: transparent;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: bold;
+  color: #888;
+  cursor: pointer;
+  transition: all 0.2s;
+  line-height: 1.3;
+}
+.mode-toggle button.active { background: #2e7d32; color: #fff; }
+
+/* 検索 */
+.search-box {
+  background: #fff;
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  margin-bottom: 12px;
+}
+.search-box input {
+  width: 100%;
+  padding: 12px;
+  font-size: 17px;
+  border: 2px solid #e0e0e0;
+  border-radius: 10px;
+  outline: none;
+}
+.search-box input:focus { border-color: #2e7d32; }
+.stats { font-size: 12px; color: #999; text-align: right; margin-top: 6px; }
+
+/* センスノート */
+.sense-note {
+  background: #fffde7;
+  border: 1px solid #ffe082;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: #6d4c00;
+  line-height: 1.7;
+  margin-bottom: 16px;
+}
+
+/* カード */
+.result-list { display: flex; flex-direction: column; gap: 10px; }
+.card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  border-left: 5px solid #2e7d32;
+  animation: fadeIn 0.2s ease;
+}
+@keyframes fadeIn { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+.card .main-word { font-size: 19px; font-weight: bold; color: #1b5e20; margin-bottom: 2px; display:flex; align-items:baseline; flex-wrap:wrap; gap:6px; }
+.card .arrow { color: #aaa; font-size: 14px; }
+.card .sub-word { font-size: 17px; color: #333; font-weight: normal; }
+.card .phrase { font-size: 13px; color: #999; margin-top: 3px; }
+.card .meaning { margin-top: 8px; font-size: 14px; color: #555; line-height: 1.5; }
+.card .example {
+  margin-top: 8px; font-size: 13px; color: #2e7d32;
+  background: #f1f8f1; padding: 8px 10px; border-radius: 8px; line-height: 1.5;
+}
+.card .sense {
+  margin-top: 8px; font-size: 13px; color: #8d6e00;
+  background: #fffde7; padding: 8px 10px; border-radius: 8px; line-height: 1.6;
+}
+.card .sense b { color: #c77700; }
+.card .tags { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+.tag { font-size: 11px; background: #fff3e0; color: #e65100; padding: 2px 8px; border-radius: 10px; }
+.user-tag { background: #e8f5e9; color: #2e7d32; }
+mark { background: #fff176; color: #2e7d32; font-weight: bold; border-radius: 3px; padding: 0 2px; }
+.partial-badge {
+  display: inline-block; font-size: 10px; background: #ffe0b2;
+  color: #bf360c; border-radius: 8px; padding: 1px 6px; font-weight: normal;
+}
+
+/* 一覧表 */
+.list-sub-toggle {
+  display: flex;
+  background: #fff;
+  border-radius: 12px;
+  padding: 4px;
+  margin-bottom: 14px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+.list-sub-toggle button {
+  flex: 1; padding: 10px; border: none; background: transparent;
+  border-radius: 10px; font-size: 14px; font-weight: bold; color: #888; cursor: pointer; transition: all 0.2s;
+}
+.list-sub-toggle button.active { background: #2e7d32; color: #fff; }
+.kana-group { margin-bottom: 16px; }
+.kana-header {
+  font-size: 13px; font-weight: bold; color: #fff;
+  background: #2e7d32; padding: 3px 12px; border-radius: 8px; display: inline-block; margin-bottom: 6px;
+}
+.list-item {
+  display: flex; align-items: baseline; background: #fff;
+  border-radius: 10px; padding: 10px 14px; margin-bottom: 5px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06); cursor: pointer; gap: 8px;
+}
+.list-item:active { background: #f1f8f1; }
+.li-keyword { font-size: 16px; font-weight: bold; color: #1b5e20; min-width: 90px; flex-shrink: 0; }
+.li-arrow { color: #bbb; font-size: 13px; flex-shrink: 0; }
+.li-std { font-size: 14px; color: #444; flex: 1; }
+.li-user { border-left: 3px solid #81c784; }
+
+/* 追加フォーム */
+.add-form {
+  background: #fff;
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  margin-bottom: 16px;
+}
+.add-form h3 { font-size: 15px; color: #2e7d32; margin-bottom: 12px; }
+.form-row { margin-bottom: 10px; }
+.form-row label { font-size: 12px; color: #888; display: block; margin-bottom: 4px; }
+.form-row input, .form-row textarea {
+  width: 100%; padding: 10px; font-size: 15px;
+  border: 2px solid #e0e0e0; border-radius: 8px; outline: none;
+  font-family: inherit;
+}
+.form-row input:focus, .form-row textarea:focus { border-color: #2e7d32; }
+.form-row textarea { height: 70px; resize: none; }
+.btn-add {
+  width: 100%; padding: 12px; background: #2e7d32; color: #fff;
+  border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer;
+}
+.btn-add:active { background: #1b5e20; }
+.user-count { font-size: 12px; color: #888; text-align: right; margin-top: 6px; }
+
+/* ヒント・エラー */
+.hint { text-align: center; color: #999; font-size: 14px; padding: 30px 10px; line-height: 1.8; }
+.no-result { text-align: center; padding: 30px 20px; color: #aaa; font-size: 14px; }
+.no-result .emoji { font-size: 36px; display: block; margin-bottom: 8px; }
+
+footer { text-align: center; padding: 24px 0 10px; font-size: 11px; color: #aaa; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🍵 佐賀弁(西部)翻訳アプリ</h1>
+    <p>方言の意味だけでなく、言葉のセンスや使い方も学べます</p>
+  </header>
+
+  <div class="mode-toggle">
+    <button id="btnSagaToStd" class="active">佐賀弁<br>→ 標準語</button>
+    <button id="btnStdToSaga">標準語<br>→ 佐賀弁</button>
+    <button id="btnList">📋 一覧表</button>
+    <button id="btnAdd">➕ 追加</button>
+  </div>
+
+  <!-- 検索セクション -->
+  <div id="searchSection">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="佐賀弁を入力（例：がばい、ぎゃん）" autocomplete="off">
+      <div class="stats" id="statsLabel"></div>
+    </div>
+    <div class="sense-note">
+      💡 佐賀弁(西部)には、語感やリズムを楽しむ「言葉あそび」のセンスが詰まっています。
+      たとえば「がばい」「ぎゃん」「～たい」のような響きには、
+      その土地ならではの温度感・距離感が表れます。
+      一つ覚えると、会話のキャッチボールがぐっと広がりますよ。
+    </div>
+    <div id="resultArea"></div>
+  </div>
+
+  <!-- 一覧セクション -->
+  <div id="listSection" style="display:none;">
+    <div class="list-sub-toggle">
+      <button id="btnListSaga" class="active">佐賀弁 あいうえお順</button>
+      <button id="btnListStd">標準語 あいうえお順</button>
+    </div>
+    <div id="listArea"></div>
+  </div>
+
+  <!-- 追加セクション -->
+  <div id="addSection" style="display:none;">
+    <div class="add-form">
+      <h3>➕ 新しい佐賀弁を追加する</h3>
+      <div class="form-row">
+        <label>佐賀弁フレーズ（例：がばいうまかー）</label>
+        <input type="text" id="inSaga" placeholder="佐賀弁のフレーズを入力">
+      </div>
+      <div class="form-row">
+        <label>キーワード（例：がばい）</label>
+        <input type="text" id="inKeyword" placeholder="検索用の短いキーワード">
+      </div>
+      <div class="form-row">
+        <label>標準語訳（例：とても美味しいですよ。）</label>
+        <input type="text" id="inStd" placeholder="標準語の意味・訳">
+      </div>
+      <div class="form-row">
+        <label>意味の説明</label>
+        <textarea id="inMeaning" placeholder="どんな意味か、使う場面など"></textarea>
+      </div>
+      <div class="form-row">
+        <label>使用例文（佐賀弁で）</label>
+        <input type="text" id="inExample" placeholder="例文を入力">
+      </div>
+      <div class="form-row">
+        <label>標準語の検索キーワード（カンマ区切り）</label>
+        <input type="text" id="inStdKeys" placeholder="例：とても,すごく,めちゃ">
+      </div>
+      <button class="btn-add" id="btnSubmit">この言葉を追加する</button>
+      <div class="user-count" id="userCount"></div>
+    </div>
+    <div id="userListArea"></div>
+  </div>
+
+  <footer id="footerLabel"></footer>
+</div>
+
+<script>
+// ===== 辞書データ =====
+const builtinDictionary = [
+  {
+    "saga": "がばいうまかー",
+    "keyword": "がばい",
+    "std": "とても美味しいですよ。",
+    "meaning": "「がばい」=とても、「うまかー」=美味しい。佐賀弁全域で最も有名な強調表現。",
+    "example": "このラーメン、がばいうまかー！",
+    "sense": "「がばい」は語そのものに勢いがあり、言うだけで気持ちの大きさが伝わります。標準語の「とても」より体ごと表現する感覚です。",
+    "stdKeys": [
+      "とても",
+      "すごく",
+      "めちゃ",
+      "すごい"
+    ],
+    "tags": [
+      "有名"
+    ]
+  },
+  {
+    "saga": "あんた行くけ？",
+    "keyword": "け",
+    "std": "あなたは行きますか？",
+    "meaning": "「～け」は文末について疑問・確認を表す。",
+    "example": "明日の集まり、あんた行くけ？",
+    "sense": "「け」一音で問いかける軽快さが特徴。「ですか？」より距離が近く、気軽に話しかける雰囲気になります。",
+    "stdKeys": [
+      "ですか",
+      "行く",
+      "行きますか"
+    ],
+    "tags": [
+      "疑問"
+    ]
+  },
+  {
+    "saga": "ほんとと？",
+    "keyword": "と",
+    "std": "本当ですか？",
+    "meaning": "「～と？」は驚きや確認を込めた疑問表現。",
+    "example": "そぎゃんことあったと？ほんとと？",
+    "stdKeys": [
+      "本当",
+      "ほんと",
+      "嘘"
+    ],
+    "tags": [
+      "疑問"
+    ]
+  },
+  {
+    "saga": "もう終わったばい",
+    "keyword": "ばい",
+    "std": "もう終わりましたよ。",
+    "meaning": "「ばい」は断定・強調の文末表現。男女ともに使う。",
+    "example": "宿題はもう終わったばい。",
+    "sense": "「ばい」は短く言い切ることで、報告にちょっとした自信や勢いを乗せる響きです。「よ」よりキレがあります。",
+    "stdKeys": [
+      "終わった",
+      "完了",
+      "済んだ"
+    ],
+    "tags": [
+      "断定"
+    ]
+  },
+  {
+    "saga": "それでよかたい",
+    "keyword": "たい",
+    "std": "それでいいですよ。",
+    "meaning": "「たい」は説明・主張を表す文末表現。「ばい」より柔らかい印象。",
+    "example": "色は何でもよかったい、それでよかたい。",
+    "sense": "「たい」は語尾を軽く伸ばすことで、断定をやわらげ親しみを添えます。「だよ」より少し優しく、相手を包み込む響きです。",
+    "stdKeys": [
+      "いい",
+      "よい",
+      "大丈夫",
+      "いいよ"
+    ],
+    "tags": [
+      "断定"
+    ]
+  },
+  {
+    "saga": "どこさるいとったと？",
+    "keyword": "さるく",
+    "std": "どこを歩き回っていたのですか？",
+    "meaning": "「さるく」=あちこち歩き回る、出歩く。",
+    "example": "遅かったね、どこさるいとったと？",
+    "stdKeys": [
+      "歩く",
+      "出歩く",
+      "ぶらぶら",
+      "散歩"
+    ],
+    "tags": [
+      "西部特有"
+    ]
+  },
+  {
+    "saga": "そこにうずくもっとけ",
+    "keyword": "うずくもる",
+    "std": "そこに隠れていてください。",
+    "meaning": "西部では「うずくまる」を「隠れる・身を低くする」意味で使う。",
+    "example": "見つかるけん、そこにうずくもっとけ。",
+    "stdKeys": [
+      "隠れる",
+      "しゃがむ",
+      "かくれる"
+    ],
+    "tags": [
+      "西部特有"
+    ]
+  },
+  {
+    "saga": "今日はなんもよだきい",
+    "keyword": "よだきい",
+    "std": "今日は何もする気が起きません。",
+    "meaning": "「よだきい」=面倒くさい・だるい。九州広域で使われる。",
+    "example": "雨の日はなんもよだきいね。",
+    "stdKeys": [
+      "だるい",
+      "面倒",
+      "やる気ない",
+      "めんどう",
+      "しんどい"
+    ],
+    "tags": [
+      "気分"
+    ]
+  },
+  {
+    "saga": "雨が降っとるじゃっで行かん",
+    "keyword": "じゃっで",
+    "std": "雨が降っているので行きません。",
+    "meaning": "「じゃっで」は鹿島・嬉野方面で使われる理由を表す接続表現。",
+    "example": "今日は雨が降っとるじゃっで、出かけんよ。",
+    "stdKeys": [
+      "だから",
+      "ので",
+      "理由"
+    ],
+    "tags": [
+      "西部特有"
+    ]
+  },
+  {
+    "saga": "なんしか今日は眠い",
+    "keyword": "なんしか",
+    "std": "なぜか今日は眠いです。",
+    "meaning": "「なんしか」=なぜか・どういうわけか。",
+    "example": "なんしか今日は朝から眠かー。",
+    "stdKeys": [
+      "なぜか",
+      "どうも",
+      "なんとなく"
+    ],
+    "tags": [
+      "気持ち"
+    ]
+  },
+  {
+    "saga": "子どもがやかましゃーしか",
+    "keyword": "しゃーしか",
+    "std": "子どもがうるさくて大変です。",
+    "meaning": "「～しゃーしか」=～して大変だ、～してうるさい。",
+    "example": "夏休みは子どもがやかましゃーしかー。",
+    "stdKeys": [
+      "うるさい",
+      "騒がしい",
+      "大変",
+      "やかましい"
+    ],
+    "tags": [
+      "西部特有"
+    ]
+  },
+  {
+    "saga": "今日は風がぬくいねえ",
+    "keyword": "ぬくい",
+    "std": "今日は風が暖かいですね。",
+    "meaning": "「ぬくい」=暖かい。",
+    "example": "もうぬくいけん、コート要らんね。",
+    "stdKeys": [
+      "暖かい",
+      "ぬくもり",
+      "あたたかい"
+    ],
+    "tags": [
+      "天気"
+    ]
+  },
+  {
+    "saga": "あの人はこすかー",
+    "keyword": "こすか",
+    "std": "あの人はずるいですね。",
+    "meaning": "「こすか」=ずるい・けち。人の性格について使う。",
+    "example": "自分だけ得しようとしてこすかー。",
+    "stdKeys": [
+      "ずるい",
+      "けち",
+      "意地悪",
+      "セコい"
+    ],
+    "tags": [
+      "性格"
+    ]
+  },
+  {
+    "saga": "もうせからしか、静かにして",
+    "keyword": "せからしか",
+    "std": "もううるさいです、静かにしてください。",
+    "meaning": "「せからしい」=うるさい・面倒だ。九州全域で広く使われる。",
+    "example": "テレビの音、せからしかー。",
+    "stdKeys": [
+      "うるさい",
+      "煩わしい",
+      "面倒",
+      "やかましい"
+    ],
+    "tags": [
+      "気持ち"
+    ]
+  },
+  {
+    "saga": "ひとりでとぜんなかー",
+    "keyword": "とぜんなか",
+    "std": "一人で寂しい・つまらないです。",
+    "meaning": "「とぜんなか」=つまらない・寂しい、手持ち無沙汰な気持ち。",
+    "example": "夜は誰もおらんけん、とぜんなかー。",
+    "stdKeys": [
+      "つまらない",
+      "寂しい",
+      "退屈",
+      "暇"
+    ],
+    "tags": [
+      "西部特有",
+      "気持ち"
+    ]
+  },
+  {
+    "saga": "この荷物、箱にあばかん",
+    "keyword": "あばかん",
+    "std": "この荷物は箱に入りません。",
+    "meaning": "「あばかん」=（容器などに）入らない・収まらない。",
+    "example": "本が多すぎて、棚にあばかんごとなった。",
+    "stdKeys": [
+      "入らない",
+      "収まらない",
+      "入れない"
+    ],
+    "tags": [
+      "西部特有"
+    ]
+  },
+  {
+    "saga": "わっぜ大きかー",
+    "keyword": "わっぜ",
+    "std": "とても大きいですね。",
+    "meaning": "「わっぜ」=とても。「がばい」より古めで高齢層が使う強調語。",
+    "example": "この魚、わっぜ大きかー、びっくりした。",
+    "stdKeys": [
+      "とても",
+      "すごく",
+      "かなり"
+    ],
+    "tags": [
+      "古語"
+    ]
+  },
+  {
+    "saga": "今ご飯食べしようけん、ちょっと待って",
+    "keyword": "しよう",
+    "std": "今ご飯を食べているので、少し待ってください。",
+    "meaning": "「～しよう」は進行・継続を表す動詞表現。",
+    "example": "今書類書きしようけん、後で電話するね。",
+    "stdKeys": [
+      "している",
+      "してる",
+      "進行中"
+    ],
+    "tags": [
+      "動詞表現"
+    ]
+  },
+  {
+    "saga": "今日は行きらん",
+    "keyword": "きらん",
+    "std": "今日は行けません。",
+    "meaning": "「～きらん」=～できない。可能・不可能を表す。",
+    "example": "用事があって、今日は手伝いに行きらん。",
+    "stdKeys": [
+      "できない",
+      "無理",
+      "不可能"
+    ],
+    "tags": [
+      "動詞表現"
+    ]
+  },
+  {
+    "saga": "早く来ちゃん",
+    "keyword": "ちゃん",
+    "std": "早く来てくださいね。",
+    "meaning": "「～ちゃん」は親しい間柄での軽い命令・依頼表現。",
+    "example": "もう時間やけん、早く来ちゃん。",
+    "stdKeys": [
+      "来て",
+      "してね",
+      "お願い",
+      "依頼"
+    ],
+    "tags": [
+      "依頼"
+    ]
+  },
+  {
+    "saga": "やり方教えたる",
+    "keyword": "たる",
+    "std": "やり方を教えてあげます。",
+    "meaning": "「～たる」=～してやる、～してあげる。",
+    "example": "分からんなら、教えたるよ。",
+    "stdKeys": [
+      "してあげる",
+      "あげる",
+      "教えてあげる"
+    ],
+    "tags": [
+      "動詞表現"
+    ]
+  },
+  {
+    "saga": "この子犬、むぞかー",
+    "keyword": "むぞか",
+    "std": "この子犬はとても可愛いです。",
+    "meaning": "「むぞか」=可愛い・いとしい。子どもや小動物に対して使う。",
+    "example": "孫の顔見たら、むぞかて思う。",
+    "stdKeys": [
+      "可愛い",
+      "かわいい",
+      "いとしい",
+      "愛おしい"
+    ],
+    "tags": [
+      "気持ち"
+    ]
+  },
+  {
+    "saga": "もうひだるかー",
+    "keyword": "ひだるい",
+    "std": "もうお腹が空きました。",
+    "meaning": "「ひだるい」=お腹が空いた。広く九州・中国地方で使われる古い表現。",
+    "example": "朝から何も食べてないけん、ひだるかー。",
+    "stdKeys": [
+      "お腹すいた",
+      "空腹",
+      "腹減った",
+      "ひもじい"
+    ],
+    "tags": [
+      "古語"
+    ]
+  },
+  {
+    "saga": "腰が痛うてづつなか",
+    "keyword": "づつなか",
+    "std": "腰が痛くてつらいです。",
+    "meaning": "「づつなか」=つらい・苦しい・しんどい。肉体的・精神的なつらさを表す。",
+    "example": "風邪ひいて、体がづつなかー。",
+    "stdKeys": [
+      "つらい",
+      "苦しい",
+      "しんどい",
+      "大変",
+      "痛い"
+    ],
+    "tags": [
+      "体調"
+    ]
+  },
+  {
+    "saga": "おもちゃをなおしときー",
+    "keyword": "なおす",
+    "std": "おもちゃを片付けておいてくださいね。",
+    "meaning": "西部では「なおす」は「修理する」ではなく「しまう・片付ける」の意味で使う。九州・中国広域。",
+    "example": "使ったらちゃんとなおしときー。",
+    "stdKeys": [
+      "片付ける",
+      "しまう",
+      "整理する",
+      "収納"
+    ],
+    "tags": [
+      "誤解しやすい語"
+    ]
+  },
+  {
+    "saga": "学校までやぶって行った",
+    "keyword": "やぶる",
+    "std": "学校まで走って行きました。",
+    "meaning": "西部では「やぶる」は「走る」を意味する。標準語の「破る」とは全く異なる。",
+    "example": "遅刻しそうやったけん、やぶって行った。",
+    "stdKeys": [
+      "走る",
+      "急ぐ",
+      "ダッシュ",
+      "かける"
+    ],
+    "tags": [
+      "誤解しやすい語",
+      "西部特有"
+    ]
+  },
+  {
+    "saga": "色も形もてげてげでよかよ",
+    "keyword": "てげてげ",
+    "std": "色も形も適当でいいですよ。",
+    "meaning": "「てげてげ」=適当に。「てげ」単体だと「かなり」の意味になることもある。",
+    "example": "細かいことはてげてげでよか。",
+    "stdKeys": [
+      "適当",
+      "いい加減",
+      "ざっくり",
+      "大体"
+    ],
+    "tags": [
+      "副詞"
+    ]
+  },
+  {
+    "saga": "明日雨げな",
+    "keyword": "げな",
+    "std": "明日は雨らしいですよ。",
+    "meaning": "「～げな」は伝聞・推量を表す。「来るげな」=来るらしい。",
+    "example": "もう新しい店ができるげなよ。",
+    "stdKeys": [
+      "らしい",
+      "そうだ",
+      "聞いた",
+      "伝聞"
+    ],
+    "tags": [
+      "伝聞"
+    ]
+  },
+  {
+    "saga": "そんなにおらばんでよか",
+    "keyword": "おらぶ",
+    "std": "そんなに大声で怒鳴らなくていいですよ。",
+    "meaning": "「おらぶ」=大声で叫ぶ・怒鳴る。やや古い表現だが西部の高齢層で使用。",
+    "example": "怖がるけん、おらばんで。",
+    "stdKeys": [
+      "怒鳴る",
+      "叫ぶ",
+      "大声",
+      "わめく"
+    ],
+    "tags": [
+      "古語"
+    ]
+  },
+  {
+    "saga": "あいたっ、もう時間やんね",
+    "keyword": "あいたっ",
+    "std": "あら、もう時間ですね。",
+    "meaning": "「あいたっ」は驚いた時に発する言葉。標準語の「あら」に近い。",
+    "example": "あいたっ、忘れ物した！",
+    "stdKeys": [
+      "あら",
+      "びっくり",
+      "あれ",
+      "おや"
+    ],
+    "tags": [
+      "驚き"
+    ]
+  },
+  {
+    "saga": "子どもどんが遊んどる",
+    "keyword": "どん",
+    "std": "子どもたちが遊んでいます。",
+    "meaning": "「～どん」は複数を表す接尾語。「子どもたち」のように使う。",
+    "example": "公園で子どもどんが遊んどるね。",
+    "stdKeys": [
+      "たち",
+      "みんな",
+      "複数",
+      "グループ"
+    ],
+    "tags": [
+      "接尾語"
+    ]
+  },
+  {
+    "saga": "ぎゃんふうにしてみー",
+    "keyword": "ぎゃん",
+    "std": "こんなふうにしてみてください。",
+    "meaning": "「ぎゃん」=こんな・このような。近称の指示語。",
+    "example": "ぎゃんしてから、こうやって折るんよ。",
+    "sense": "「ぎゃん・そぎゃん・どぎゃん」はリズムがそろった三兄弟。一つ覚えると「こ・そ・あ・ど」の感覚で全部使えるようになります。",
+    "stdKeys": [
+      "こんな",
+      "このように",
+      "こうする",
+      "こう"
+    ],
+    "tags": [
+      "指示語"
+    ]
+  },
+  {
+    "saga": "あんぎゃん人にはなりたくない",
+    "keyword": "あんぎゃん",
+    "std": "あんな人にはなりたくないです。",
+    "meaning": "「あんぎゃん」=あんな・あのような。遠称の指示語。",
+    "example": "あんぎゃん態度はよくないね。",
+    "stdKeys": [
+      "あんな",
+      "あのように",
+      "あれ"
+    ],
+    "tags": [
+      "指示語"
+    ]
+  },
+  {
+    "saga": "それでよかやん",
+    "keyword": "やん",
+    "std": "それでいいじゃないですか。",
+    "meaning": "「～やん」は確認・同意を求める文末表現。",
+    "example": "別に問題ないやん、それでよかやん。",
+    "stdKeys": [
+      "じゃない",
+      "でしょ",
+      "そうでしょ",
+      "確認"
+    ],
+    "tags": [
+      "確認"
+    ]
+  },
+  {
+    "saga": "きゃーきゃー言わんでよか",
+    "keyword": "きゃーきゃー",
+    "std": "あれこれ言わなくていいですよ。",
+    "meaning": "「きゃーきゃー」は騒がしい様子や、あれこれ言う様子を表す。",
+    "example": "後でやるけん、きゃーきゃー言わんでよか。",
+    "stdKeys": [
+      "あれこれ",
+      "いろいろ",
+      "うるさい",
+      "騒ぐ"
+    ],
+    "tags": [
+      "副詞"
+    ]
+  },
+  {
+    "saga": "先に準備しちょくね",
+    "keyword": "しちょく",
+    "std": "先に準備しておきますね。",
+    "meaning": "「～しちょく」=～しておく。行為を済ませておく意味。",
+    "example": "晩ごはんの材料、買っておきよくね。",
+    "stdKeys": [
+      "しておく",
+      "準備する",
+      "用意する"
+    ],
+    "tags": [
+      "動詞表現"
+    ]
+  },
+  {
+    "saga": "ぞうたい食べてしまった",
+    "keyword": "ぞうたい",
+    "std": "全部食べてしまいました。",
+    "meaning": "「ぞうたい」=全部・全体。「全体」が変化した語。",
+    "example": "ぞうたい使ってしまったけん、買いに行かんと。",
+    "stdKeys": [
+      "全部",
+      "全て",
+      "すべて",
+      "丸ごと"
+    ],
+    "tags": [
+      "副詞"
+    ]
+  },
+  {
+    "saga": "おとろしか目に遭った",
+    "keyword": "おとろしか",
+    "std": "とても大変な目に遭いました。",
+    "meaning": "「おとろしか」は驚き・困惑を含む「大変だ」というニュアンスでも使われる。",
+    "example": "渋滞に巻き込まれて、おとろしか目に遭ったばい。",
+    "stdKeys": [
+      "恐ろしい",
+      "怖い",
+      "大変",
+      "ひどい"
+    ],
+    "tags": [
+      "驚き"
+    ]
+  },
+  {
+    "saga": "今日はぬっかねー",
+    "keyword": "ぬっか",
+    "std": "今日は蒸し暑いですね。",
+    "meaning": "「ぬっか」=蒸し暑い。「ぬくい（暖かい）」とは異なり不快な暑さ・湿気を表す。",
+    "example": "雨上がりで、ぬっかー。",
+    "stdKeys": [
+      "蒸し暑い",
+      "暑い",
+      "湿気",
+      "ムシムシ"
+    ],
+    "tags": [
+      "天気",
+      "誤解しやすい語"
+    ]
+  },
+  {
+    "saga": "もう食べさん",
+    "keyword": "さん",
+    "std": "もう食べません。",
+    "meaning": "「～さん」は否定表現。「行かん」より柔らかい響き。",
+    "example": "もう要らんけん、食べさんでよか。",
+    "stdKeys": [
+      "しない",
+      "やらない",
+      "食べない",
+      "否定"
+    ],
+    "tags": [
+      "動詞表現"
+    ]
+  },
+  {
+    "saga": "ぎゃーらしか虫がおる",
+    "keyword": "ぎゃーらしか",
+    "std": "気味の悪い虫がいます。",
+    "meaning": "「ぎゃーらしか」=気味が悪い・嫌な感じだ。見た目や感触に対する嫌悪感。",
+    "example": "庭にぎゃーらしか虫がおったー。",
+    "stdKeys": [
+      "気持ち悪い",
+      "嫌",
+      "ぞっとする",
+      "気味悪い"
+    ],
+    "tags": [
+      "西部特有"
+    ]
+  },
+  {
+    "saga": "いっちゃが、ほんなこつそうやもんね",
+    "keyword": "いっちゃが",
+    "std": "そうですね、本当にその通りですよね。",
+    "meaning": "「いっちゃが」は相手の発言に強く同意する時の表現。「ほんなこつ」=本当に。",
+    "example": "いっちゃが、それが一番よかね。",
+    "sense": "相手の言葉にすぐ「いっちゃが」と返すと、会話のテンポが一気に良くなります。共感をリズムで返す、地元らしいキャッチボールです。",
+    "stdKeys": [
+      "そうだね",
+      "同意",
+      "その通り",
+      "賛成"
+    ],
+    "tags": [
+      "同意"
+    ]
+  },
+  {
+    "saga": "行きたかばってん用事がある",
+    "keyword": "ばってん",
+    "std": "行きたいのですが、用事があります。",
+    "meaning": "「ばってん」は九州弁の代表的な逆接表現。「けれども」にあたる。",
+    "example": "おいしそうやけん食べたかばってん、もう満腹。",
+    "stdKeys": [
+      "けれど",
+      "でも",
+      "しかし",
+      "だけど"
+    ],
+    "tags": [
+      "逆接"
+    ]
+  },
+  {
+    "saga": "明日休むつ言うとった",
+    "keyword": "つ",
+    "std": "明日休むと言っていました。",
+    "meaning": "「つ」は「～って」「～と」のように引用・伝聞を表す助詞的な語。",
+    "example": "雨が降るつニュースで言うとった。",
+    "stdKeys": [
+      "って",
+      "と言った",
+      "伝聞",
+      "引用"
+    ],
+    "tags": [
+      "伝聞"
+    ]
+  },
+  {
+    "saga": "そのこと知っちょるよ",
+    "keyword": "ちょる",
+    "std": "そのことは知っていますよ。",
+    "meaning": "「～ちょる」=～している（完了・継続）。「～しちょる」の縮約形。",
+    "example": "もう聞いて知っちょるよ。",
+    "stdKeys": [
+      "している",
+      "してる",
+      "知っている"
+    ],
+    "tags": [
+      "動詞表現"
+    ]
+  },
+  {
+    "saga": "今勉強しとおけん呼ばんで",
+    "keyword": "しとお",
+    "std": "今勉強しているので呼ばないでください。",
+    "meaning": "「～しとお」は「～しよう」とほぼ同義で、西部でより使われる進行表現。",
+    "example": "仕事しとおけん、後でね。",
+    "stdKeys": [
+      "している",
+      "してる",
+      "最中"
+    ],
+    "tags": [
+      "西部特有"
+    ]
+  },
+  {
+    "saga": "なんさ、もう終わったと？",
+    "keyword": "なんさ",
+    "std": "なんと、もう終わったのですか？",
+    "meaning": "「なんさ」=なんと・どうして（驚き）。",
+    "example": "なんさそれ、知らんかった！",
+    "stdKeys": [
+      "なんと",
+      "まあ",
+      "驚いた",
+      "びっくり"
+    ],
+    "tags": [
+      "驚き"
+    ]
+  },
+  {
+    "saga": "そぎゃん怒らんで",
+    "keyword": "そぎゃん",
+    "std": "そんなに怒らないでください。",
+    "meaning": "「そぎゃん」=そんな・そのように。中称の指示語。",
+    "example": "そぎゃん言わんでもよかろうもん。",
+    "stdKeys": [
+      "そんな",
+      "そのように",
+      "そんなに"
+    ],
+    "tags": [
+      "指示語"
+    ]
+  },
+  {
+    "saga": "これどぎゃんすればよかと？",
+    "keyword": "どぎゃん",
+    "std": "これはどうすればいいですか？",
+    "meaning": "「どぎゃん」=どんな・どのように。疑問の指示語。",
+    "example": "この機械、どぎゃん使うと？",
+    "stdKeys": [
+      "どんな",
+      "どのように",
+      "どうする",
+      "どうやって"
+    ],
+    "tags": [
+      "指示語"
+    ]
+  },
+  {
+    "saga": "部屋がわやになっとる",
+    "keyword": "わや",
+    "std": "部屋がめちゃくちゃになっています。",
+    "meaning": "「わや」=めちゃくちゃ・台無し。物事が乱雑・台無しになった状態。",
+    "example": "台風で庭がわやになった。",
+    "stdKeys": [
+      "めちゃくちゃ",
+      "ぐちゃぐちゃ",
+      "台無し",
+      "散らかる"
+    ],
+    "tags": [
+      "状態"
+    ]
+  },
+  {
+    "saga": "鍋がぐらぐら言うとる",
+    "keyword": "ぐらぐら",
+    "std": "鍋がぐつぐつ煮えています。",
+    "meaning": "西部では「ぐらぐら」を熱湯・煮えたぎる様子を表す語として使う場合がある。",
+    "example": "もうぐらぐら言うとるけん、火を弱めて。",
+    "stdKeys": [
+      "煮える",
+      "沸く",
+      "グツグツ",
+      "煮立つ"
+    ],
+    "tags": [
+      "誤解しやすい語"
+    ]
+  },
+  {
+    "saga": "またてんごしたね",
+    "keyword": "てんご",
+    "std": "またいたずらをしましたね。",
+    "meaning": "「てんご」=悪さ・いたずら。子どもの悪戯を指す名詞。",
+    "example": "猫がてんごして、紙を破った。",
+    "stdKeys": [
+      "いたずら",
+      "悪さ",
+      "ふざける",
+      "いじわる"
+    ],
+    "tags": [
+      "名詞"
+    ]
+  },
+  {
+    "saga": "がぶらんでよ",
+    "keyword": "がぶる",
+    "std": "からかわないでくださいよ。",
+    "meaning": "「がぶる」は西部で「からかう・だます」という意味で使う動詞。",
+    "example": "本気にしたとに、がぶらんでよかろうもん。",
+    "stdKeys": [
+      "からかう",
+      "いじる",
+      "ちゃかす",
+      "冗談"
+    ],
+    "tags": [
+      "西部特有"
+    ]
+  },
+  {
+    "saga": "そりゃじゃーんぼなことやね",
+    "keyword": "じゃーんぼ",
+    "std": "それは大変なことですね。",
+    "meaning": "「じゃーんぼ」=大袈裟・大ごと。物事を大げさに言う、大変な事態を表す。",
+    "example": "事故があったげな、じゃーんぼやね。",
+    "stdKeys": [
+      "大変",
+      "大袈裟",
+      "大ごと",
+      "大げさ"
+    ],
+    "tags": [
+      "西部特有"
+    ]
+  },
+  {
+    "saga": "雨が降っとるきん休む",
+    "keyword": "きん",
+    "std": "雨が降っているので休みます。",
+    "meaning": "「～きん」は理由を表す接続表現。「忙しいきん行けん」のように使う。",
+    "example": "用事があるきん、先に帰るね。",
+    "stdKeys": [
+      "だから",
+      "ので",
+      "ため",
+      "理由"
+    ],
+    "tags": [
+      "接続語"
+    ]
+  },
+  {
+    "saga": "そらそうたい、そうせんといかんね",
+    "keyword": "そらそうたい",
+    "std": "それはその通りです、そうしなければいけませんね。",
+    "meaning": "「そらそうたい」は相手の意見に納得・同意する時の決まり文句。",
+    "example": "そらそうたい、急いだ方がよかね。",
+    "stdKeys": [
+      "その通り",
+      "確かに",
+      "当然",
+      "納得"
+    ],
+    "tags": [
+      "慣用句"
+    ]
+  },
+  {
+    "saga": "そんなんあたぼうたい",
+    "keyword": "あたぼうたい",
+    "std": "そんなのは当たり前ですよ。",
+    "meaning": "「あたぼうたい」は「あたりまえ」が変化した強調表現。",
+    "example": "頑張れば結果が出るのはあたぼうたい。",
+    "stdKeys": [
+      "当たり前",
+      "もちろん",
+      "当然",
+      "普通"
+    ],
+    "tags": [
+      "慣用句"
+    ]
+  },
+  {
+    "saga": "あらすか、また忘れたと？",
+    "keyword": "あらすか",
+    "std": "あらまあ、また忘れたのですか？",
+    "meaning": "「あらすか」は驚きや呆れを表す感動詞。主に女性・年配層が使う。",
+    "example": "あらすか、雨が降ってきた。",
+    "stdKeys": [
+      "あらまあ",
+      "あれ",
+      "おやおや",
+      "驚き"
+    ],
+    "tags": [
+      "古語",
+      "驚き"
+    ]
+  },
+  {
+    "saga": "ちゃっちゃと片付けんね",
+    "keyword": "ちゃっちゃと",
+    "std": "さっさと片付けてくださいね。",
+    "meaning": "「ちゃっちゃと」=さっさと・手早く。動作を急ぐように促す副詞。",
+    "example": "ちゃっちゃと終わらせて、休も。",
+    "stdKeys": [
+      "さっさと",
+      "素早く",
+      "手早く",
+      "急いで"
+    ],
+    "tags": [
+      "副詞"
+    ]
+  },
+  {
+    "saga": "足にあおなじみができとる",
+    "keyword": "あおなじみ",
+    "std": "足に青あざができています。",
+    "meaning": "「あおなじみ」=青あざ。ぶつけてできる青いあざのこと。",
+    "example": "ぶつけたけん、あおなじみができた。",
+    "stdKeys": [
+      "青あざ",
+      "あざ",
+      "打撲",
+      "内出血"
+    ],
+    "tags": [
+      "名詞"
+    ]
+  },
+  {
+    "saga": "いっちょん分からんかった",
+    "keyword": "いっちょん",
+    "std": "全く分かりませんでした。",
+    "meaning": "「いっちょん」=全く・少しも（否定強調）。否定文で使う。",
+    "example": "説明聞いたけど、いっちょん分からん。",
+    "stdKeys": [
+      "全く",
+      "少しも",
+      "ちっとも",
+      "まったく"
+    ],
+    "tags": [
+      "副詞"
+    ]
+  },
+  {
+    "saga": "わたしもかててー",
+    "keyword": "かてる",
+    "std": "私も仲間に入れてください。",
+    "meaning": "「かてる」=仲間に入れる・加える。遊びや作業に人を加える時の動詞。",
+    "example": "その遊び、わたしもかててもらえん？",
+    "stdKeys": [
+      "仲間",
+      "入れて",
+      "加わる",
+      "参加"
+    ],
+    "tags": [
+      "依頼"
+    ]
+  },
+  {
+    "saga": "嘘のごっとーね",
+    "keyword": "ごっとー",
+    "std": "嘘のようですね。",
+    "meaning": "「ごっとー」は比喩・推量を表す。「夢のごっとー」=「夢のようだ」",
+    "example": "信じられん、夢のごっとー。",
+    "stdKeys": [
+      "みたい",
+      "ようだ",
+      "そっくり",
+      "似てる"
+    ],
+    "tags": [
+      "助動詞"
+    ]
+  },
+  {
+    "saga": "早う食べばー",
+    "keyword": "ばー",
+    "std": "早く食べてください。",
+    "meaning": "「～ばー」は「早う行きばー」のような強い促し・命令を表す。",
+    "example": "遅刻するけん、早う行きばー。",
+    "stdKeys": [
+      "しなさい",
+      "命令",
+      "早く",
+      "急いで"
+    ],
+    "tags": [
+      "命令"
+    ]
+  },
+  {
+    "saga": "うんだもこら、また雨かい",
+    "keyword": "うんだもこら",
+    "std": "うわあ、また雨が降るのですか。",
+    "meaning": "「うんだもこら」は驚きや困惑を表す古めの感動詞。高齢層に残る表現。",
+    "example": "うんだもこら、すごい音やったね。",
+    "stdKeys": [
+      "うわあ",
+      "驚いた",
+      "大変",
+      "まあ"
+    ],
+    "tags": [
+      "古語",
+      "驚き"
+    ]
+  },
+  {
+    "saga": "早う来んじー",
+    "keyword": "じー",
+    "std": "早く来てくださいね。",
+    "meaning": "「～じー」は親しい間柄での柔らかい命令・促しを表す。",
+    "example": "晩ごはんできたけん、早う来んじー。",
+    "stdKeys": [
+      "来て",
+      "してよ",
+      "お願い",
+      "ゆっくり"
+    ],
+    "tags": [
+      "西部特有",
+      "依頼"
+    ]
+  },
+  {
+    "saga": "一人で大変やろう、もぞらしかね",
+    "keyword": "もぞらしか",
+    "std": "一人で大変でしょう、お気の毒ですね。",
+    "meaning": "「もぞらしか」は他人への同情・憐憫の気持ちを表す形容詞。",
+    "example": "病気で大変やったね、もぞらしかー。",
+    "stdKeys": [
+      "かわいそう",
+      "気の毒",
+      "大変",
+      "同情"
+    ],
+    "tags": [
+      "気持ち"
+    ]
+  },
+  {
+    "saga": "アメをねぶっとる",
+    "keyword": "ねぶる",
+    "std": "飴をなめています。",
+    "meaning": "「ねぶる」=なめる。標準語の「舐める」の方言形。",
+    "example": "犬が皿をねぶっとる。",
+    "stdKeys": [
+      "なめる",
+      "舐める",
+      "ぺろぺろ"
+    ],
+    "tags": [
+      "動詞"
+    ]
+  },
+  {
+    "saga": "魚がぼうぜん釣れた",
+    "keyword": "ぼうぜん",
+    "std": "魚がたくさん釣れました。",
+    "meaning": "西部では「ぼうぜん」は標準語の「呆然」ではなく、量が多いことを表す副詞として使われることがある。",
+    "example": "今日はみかんがぼうぜん採れたばい。",
+    "stdKeys": [
+      "たくさん",
+      "大量",
+      "いっぱい",
+      "山ほど"
+    ],
+    "tags": [
+      "誤解しやすい語",
+      "西部特有"
+    ]
+  },
+  {
+    "saga": "その荷物あぐってくれんね",
+    "keyword": "あぐる",
+    "std": "その荷物を持ち上げてくれませんか？",
+    "meaning": "「あぐる」=（重い物を）持ち上げる・抱える動作を表す動詞。",
+    "example": "重かろうけん、ちょっとあぐってくれん？",
+    "stdKeys": [
+      "持ち上げる",
+      "抱える",
+      "上げる",
+      "持つ"
+    ],
+    "tags": [
+      "依頼"
+    ]
+  },
+  {
+    "saga": "これつこうてよかよ",
+    "keyword": "つこうて",
+    "std": "これを使っていいですよ。",
+    "meaning": "「つこうて」=使って。「使う」のテ形が変化したもの。",
+    "example": "道具はみんなで仲良くつこうてね。",
+    "stdKeys": [
+      "使って",
+      "使う",
+      "利用する"
+    ],
+    "tags": [
+      "動詞表現"
+    ]
+  },
+  {
+    "saga": "あの人はむしゃんよかねえ",
+    "keyword": "むしゃんよか",
+    "std": "あの人はかっこいいですね。",
+    "meaning": "主に男性の容姿や態度を褒める表現。佐賀・佐世保方面でも使われる。",
+    "example": "スーツ姿がむしゃんよかー。",
+    "stdKeys": [
+      "かっこいい",
+      "格好いい",
+      "素敵",
+      "立派",
+      "好き",
+      "好きだ"
+    ],
+    "tags": [
+      "性格"
+    ]
+  },
+  {
+    "saga": "あんたのことがすいとうよ",
+    "keyword": "すいとう",
+    "std": "あなたのことが好きですよ。",
+    "meaning": "「すいとう」=好いている・好きだ。「すく」の進行形で、じんわりした愛情を表す佐賀・九州の表現。",
+    "example": "昔からずっとすいとうばい。",
+    "sense": "「好き」をストレートに言わず「すいとう(好いている)」と言うのが佐賀弁の奥ゆかしさ。告白より少し照れた、温かみのある表現です。",
+    "stdKeys": [
+      "好き",
+      "好きだ",
+      "大好き",
+      "愛してる",
+      "気持ち",
+      "恋",
+      "恋愛",
+      "惚れた"
+    ],
+    "tags": [
+      "気持ち",
+      "恋愛",
+      "有名"
+    ]
+  },
+  {
+    "saga": "うれしゅうて、うれしゅうてたまらん",
+    "keyword": "うれしゅうて",
+    "std": "嬉しくて嬉しくてたまりません。",
+    "meaning": "「うれしゅうて」は「嬉しくて」のウ音便変化。繰り返すことで感情を強調する。",
+    "example": "合格したとき、うれしゅうてたまらんかった。",
+    "sense": "同じ言葉を繰り返すリズムが感情の高ぶりをそのまま表します。標準語より素直に気持ちが伝わる表現です。",
+    "stdKeys": [
+      "嬉しい",
+      "うれしい",
+      "喜ぶ",
+      "幸せ",
+      "最高"
+    ],
+    "tags": [
+      "気持ち"
+    ]
+  },
+  {
+    "saga": "ないとるばい",
+    "keyword": "ないとる",
+    "std": "泣いていますよ。",
+    "meaning": "「ないとる」=泣いている。「泣く」の進行形が変化したもの。",
+    "example": "子どもがないとるけん、どうしたと？",
+    "sense": "「ないとる」は「泣いている」をやわらかく表す語。心配しながら声をかける場面で自然と出てくる言葉です。",
+    "stdKeys": [
+      "泣く",
+      "悲しい",
+      "泣いてる",
+      "泣いている",
+      "つらい",
+      "かわいそう"
+    ],
+    "tags": [
+      "気持ち"
+    ]
+  },
+  {
+    "saga": "おこっとうと？",
+    "keyword": "おこっとう",
+    "std": "怒っているのですか？",
+    "meaning": "「おこっとう」=怒っている。「怒る」の進行形が変化したもの。",
+    "example": "なんかおこっとうと？顔が怖かよ。",
+    "sense": "語尾の「と？」が「怒っているの？」という心配と確認を同時に表します。ストレートな指摘でなく、相手を気遣うニュアンスがあります。",
+    "stdKeys": [
+      "怒る",
+      "怒ってる",
+      "怒っている",
+      "機嫌悪い",
+      "怒った"
+    ],
+    "tags": [
+      "気持ち"
+    ]
+  },
+  {
+    "saga": "はずかしゅうてかなわん",
+    "keyword": "はずかしゅうて",
+    "std": "恥ずかしくてたまりません。",
+    "meaning": "「はずかしゅうて」は「恥ずかしくて」のウ音便変化。「かなわん」=たまらない・どうにもならない。",
+    "example": "みんなの前で褒められて、はずかしゅうてかなわんかった。",
+    "sense": "「かなわん」を組み合わせることで、恥ずかしさが限界に達した様子をユーモラスに表現できます。",
+    "stdKeys": [
+      "恥ずかしい",
+      "恥ずかし",
+      "照れる",
+      "はずかしい",
+      "赤面"
+    ],
+    "tags": [
+      "気持ち"
+    ]
+  },
+  {
+    "saga": "ありがとうさん",
+    "keyword": "ありがとうさん",
+    "std": "ありがとうございます。",
+    "meaning": "「ありがとうさん」は標準語の「ありがとう」より柔らかく、日常的な感謝表現。高齢層・西部でよく使われる。",
+    "example": "荷物持ってくれてありがとうさん。",
+    "sense": "「さん」を付けるだけで、感謝がぐっと親しみやすくなります。堅苦しさゼロの、地域の温かさが滲む言葉です。",
+    "stdKeys": [
+      "ありがとう",
+      "感謝",
+      "お礼",
+      "礼",
+      "助かった"
+    ],
+    "tags": [
+      "気持ち",
+      "西部特有"
+    ]
+  },
+  {
+    "saga": "さびしゅうてかなわん",
+    "keyword": "さびしゅうて",
+    "std": "寂しくてたまりません。",
+    "meaning": "「さびしゅうて」は「寂しくて」のウ音便変化。「かなわん」と組み合わせて気持ちの強さを表す。",
+    "example": "子どもが出て行って、さびしゅうてかなわんね。",
+    "sense": "「寂しくてたまらない」をひとこと「かなわん」で締める。西部弁特有のシンプルで深い感情表現です。",
+    "stdKeys": [
+      "寂しい",
+      "さびしい",
+      "一人",
+      "孤独",
+      "会いたい"
+    ],
+    "tags": [
+      "気持ち"
+    ]
+  },
+  {
+    "saga": "きゃーなか",
+    "keyword": "きゃーなか",
+    "std": "怖いです。",
+    "meaning": "「きゃーなか」=怖い・恐ろしい。西部地区でよく使われる形容詞。",
+    "example": "暗い道はきゃーなかー。",
+    "sense": "「きゃー」という語感自体がゾクッとした怖さを表しているようで、言葉の音と意味が一致している面白い語です。",
+    "stdKeys": [
+      "怖い",
+      "こわい",
+      "恐怖",
+      "びびる",
+      "ゾッとする"
+    ],
+    "tags": [
+      "気持ち",
+      "西部特有"
+    ]
+  }
+];
+
+// ===== ユーザー追加語 (localStorage) =====
+function loadUserEntries() {
+  try {
+    const raw = localStorage.getItem('sagaben_user');
+    return raw ? JSON.parse(raw) : [];
+  } catch(e) { return []; }
+}
+function saveUserEntries(arr) {
+  try { localStorage.setItem('sagaben_user', JSON.stringify(arr)); } catch(e) {}
+}
+
+let userEntries = loadUserEntries();
+let dictionary = [...builtinDictionary, ...userEntries];
+
+function rebuildDictionary() {
+  userEntries = loadUserEntries();
+  dictionary = [...builtinDictionary, ...userEntries];
+  updateFooter();
+}
+
+function updateFooter() {
+  const el = document.getElementById('footerLabel');
+  const u = userEntries.length;
+  el.textContent = u > 0
+    ? `佐賀弁(西部地区)フレーズ集 / 収録語数: ${builtinDictionary.length}語 + あなたの追加: ${u}語 = 計${dictionary.length}語`
+    : `佐賀弁(西部地区)フレーズ集 / 全${dictionary.length}語収録`;
+}
+updateFooter();
+
+// ===== ユーティリティ =====
+function esc(str) {
+  return String(str || '').replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function highlight(str, q) {
+  if (!q) return esc(str);
+  const idx = str.indexOf(q);
+  if (idx === -1) return esc(str);
+  return esc(str.slice(0, idx)) + '<mark>' + esc(str.slice(idx, idx+q.length)) + '</mark>' + esc(str.slice(idx+q.length));
+}
+
+// ===== タブ管理 =====
+let currentTab = 'sagaToStd'; // sagaToStd / stdToSaga / list / add
+
+const tabs = {
+  searchSection: document.getElementById('searchSection'),
+  listSection:   document.getElementById('listSection'),
+  addSection:    document.getElementById('addSection'),
+};
+const btns = {
+  btnSagaToStd: document.getElementById('btnSagaToStd'),
+  btnStdToSaga: document.getElementById('btnStdToSaga'),
+  btnList:      document.getElementById('btnList'),
+  btnAdd:       document.getElementById('btnAdd'),
+};
+const searchInput  = document.getElementById('searchInput');
+const statsLabel   = document.getElementById('statsLabel');
+const resultArea   = document.getElementById('resultArea');
+const listArea     = document.getElementById('listArea');
+const btnListSaga  = document.getElementById('btnListSaga');
+const btnListStd   = document.getElementById('btnListStd');
+
+function switchTab(name) {
+  currentTab = name;
+  Object.values(tabs).forEach(el => el.style.display = 'none');
+  Object.values(btns).forEach(el => el.classList.remove('active'));
+
+  if (name === 'sagaToStd' || name === 'stdToSaga') {
+    tabs.searchSection.style.display = 'block';
+    btns[name === 'sagaToStd' ? 'btnSagaToStd' : 'btnStdToSaga'].classList.add('active');
+    searchInput.placeholder = name === 'sagaToStd'
+      ? '佐賀弁を入力（例：がばい、ぎゃん）'
+      : '標準語を入力（例：好き、嬉しい、とても）';
+    render();
+  } else if (name === 'list') {
+    tabs.listSection.style.display = 'block';
+    btns.btnList.classList.add('active');
+    renderList();
+  } else if (name === 'add') {
+    tabs.addSection.style.display = 'block';
+    btns.btnAdd.classList.add('active');
+    renderUserList();
+    updateUserCount();
+  }
+}
+
+btns.btnSagaToStd.addEventListener('click', () => switchTab('sagaToStd'));
+btns.btnStdToSaga.addEventListener('click', () => switchTab('stdToSaga'));
+btns.btnList.addEventListener('click',      () => switchTab('list'));
+btns.btnAdd.addEventListener('click',       () => switchTab('add'));
+searchInput.addEventListener('input', render);
+
+// ===== 検索描画 =====
+function render() {
+  const query = searchInput.value.trim();
+  if (!query) {
+    resultArea.innerHTML = currentTab === 'sagaToStd'
+      ? '<div class="hint">👆 佐賀弁のキーワードを入力してください<br>（例：がばい、ぎゃん、よだきい）<br>1文字でもOK・先頭一致で検索します</div>'
+      : '<div class="hint">👆 標準語の単語を入力してください<br>（例：好き、嬉しい、とても、怖い）<br>1文字でもOK・先頭一致で検索します</div>';
+    statsLabel.textContent = '';
+    return;
+  }
+
+  let matches = [];
+  let matchMode = 'exact';
+
+  if (currentTab === 'sagaToStd') {
+    matches = dictionary.filter(item => item.keyword && item.keyword.startsWith(query));
+    if (!matches.length) {
+      matches = dictionary.filter(item => item.keyword && item.keyword.includes(query));
+      matchMode = 'partial';
+    }
+  } else {
+    matches = dictionary.filter(item =>
+      (item.stdKeys && item.stdKeys.some(k => k.startsWith(query)))
+    );
+    if (!matches.length) {
+      matches = dictionary.filter(item =>
+        (item.stdKeys && item.stdKeys.some(k => k.includes(query))) || item.std.includes(query)
+      );
+      matchMode = 'partial';
+    }
+  }
+
+  if (matches.length) {
+    const label = matchMode === 'exact'
+      ? `「${esc(query)}」で始まるキーワード: ${matches.length}件`
+      : `「${esc(query)}」を含むキーワード: ${matches.length}件（前方一致なし）`;
+    statsLabel.innerHTML = label;
+  } else {
+    statsLabel.textContent = '';
+  }
+
+  if (!matches.length) {
+    resultArea.innerHTML = `<div class="no-result"><span class="emoji">🤔</span>「${esc(query)}」に一致する言葉が見つかりませんでした。<br><span style="font-size:12px;color:#bbb;">例：が→がばい　ぎ→ぎゃん　よ→よだきい</span></div>`;
+    return;
+  }
+
+  const badge = matchMode === 'partial' ? `<span class="partial-badge">「${esc(query)}」を含む</span>` : '';
+
+  resultArea.innerHTML = matches.map(item => {
+    const kw    = item.keyword || '';
+    const isUser = item._user;
+    const headKw = currentTab === 'sagaToStd' ? kw : item.std;
+    const headRight = currentTab === 'sagaToStd' ? item.std : kw;
+    const senseHtml = item.sense
+      ? `<div class="sense">🎯 <b>言葉あそびポイント：</b>${esc(item.sense)}</div>` : '';
+    const userBadge = isUser ? '<span class="tag user-tag">あなたの追加語</span>' : '';
+    return `<div class="card">
+      <div class="main-word">${highlight(headKw, query)}${badge}<span class="arrow">→</span><span class="sub-word">${esc(headRight)}</span></div>
+      <div class="phrase">📝 ${esc(item.saga)}</div>
+      <div class="meaning">${esc(item.meaning || '')}</div>
+      <div class="example">💬 ${esc(item.example || '')}</div>
+      ${senseHtml}
+      <div class="tags">${(item.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}${userBadge}</div>
+    </div>`;
+  }).join('');
+}
+
+// ===== 一覧描画 =====
+let listMode = 'saga';
+btnListSaga.addEventListener('click', () => {
+  listMode = 'saga';
+  btnListSaga.classList.add('active');
+  btnListStd.classList.remove('active');
+  renderList();
+});
+btnListStd.addEventListener('click', () => {
+  listMode = 'std';
+  btnListStd.classList.add('active');
+  btnListSaga.classList.remove('active');
+  renderList();
+});
+
+const kanaRows = [
+  { label: 'あ行', chars: 'あいうえお' },
+  { label: 'か行', chars: 'かきくけこ' },
+  { label: 'さ行', chars: 'さしすせそ' },
+  { label: 'た行', chars: 'たちつてと' },
+  { label: 'な行', chars: 'なにぬねの' },
+  { label: 'は行', chars: 'はひふへほ' },
+  { label: 'ま行', chars: 'まみむめも' },
+  { label: 'や行', chars: 'やゆよ' },
+  { label: 'ら行', chars: 'らりるれろ' },
+  { label: 'わ行', chars: 'わをん' },
+  { label: 'その他', chars: '' },
+];
+
+function getRow(str) {
+  const c = str ? str[0] : '';
+  for (const r of kanaRows) {
+    if (r.chars.includes(c)) return r.label;
+  }
+  return 'その他';
+}
+
+function renderList() {
+  rebuildDictionary();
+  const sorted = [...dictionary].sort((a, b) => {
+    const ka = listMode === 'saga' ? (a.keyword||'') : (a.stdKeys ? a.stdKeys[0] : a.std||'');
+    const kb = listMode === 'saga' ? (b.keyword||'') : (b.stdKeys ? b.stdKeys[0] : b.std||'');
+    return ka.localeCompare(kb, 'ja');
+  });
+
+  const groups = {};
+  kanaRows.forEach(r => groups[r.label] = []);
+  sorted.forEach(item => {
+    const key = listMode === 'saga' ? (item.keyword||'') : (item.stdKeys ? item.stdKeys[0] : item.std||'');
+    const row = getRow(key);
+    groups[row].push({ item, key });
+  });
+
+  let html = '';
+  kanaRows.forEach(row => {
+    const entries = groups[row.label];
+    if (!entries.length) return;
+    html += `<div class="kana-group"><div class="kana-header">${row.label}</div>`;
+    entries.forEach(({ item, key }) => {
+      const right = listMode === 'saga' ? item.std : (item.keyword||'');
+      const userClass = item._user ? ' li-user' : '';
+      html += `<div class="list-item${userClass}" data-kw="${esc(item.keyword)}">
+        <span class="li-keyword">${esc(key)}</span>
+        <span class="li-arrow">→</span>
+        <span class="li-std">${esc(right)}</span>
+      </div>`;
+    });
+    html += '</div>';
+  });
+  listArea.innerHTML = html;
+
+  // イベントをdelegationで一括登録
+  listArea.querySelectorAll('.list-item').forEach(el => {
+    el.addEventListener('click', () => {
+      const kw = el.getAttribute('data-kw');
+      switchTab('sagaToStd');
+      searchInput.value = kw;
+      render();
+      window.scrollTo(0, 0);
+    });
+  });
+}
+
+// ===== 追加フォーム =====
+function updateUserCount() {
+  const c = document.getElementById('userCount');
+  if (c) c.textContent = `現在の追加語数: ${userEntries.length}語`;
+}
+
+function renderUserList() {
+  const area = document.getElementById('userListArea');
+  if (!userEntries.length) {
+    area.innerHTML = '<div class="hint" style="padding:16px;">まだ追加された言葉はありません</div>';
+    return;
+  }
+  area.innerHTML = '<div style="font-size:13px;color:#888;margin-bottom:8px;">あなたの追加語一覧（タップで削除）</div>'
+    + userEntries.map((item, idx) => `
+    <div class="list-item li-user" data-idx="${idx}" style="cursor:pointer;">
+      <span class="li-keyword">${esc(item.keyword)}</span>
+      <span class="li-arrow">→</span>
+      <span class="li-std">${esc(item.std)}</span>
+      <span style="margin-left:auto;color:#e57373;font-size:18px;">🗑</span>
+    </div>`).join('');
+
+  area.querySelectorAll('.list-item').forEach(el => {
+    el.addEventListener('click', () => {
+      const idx = parseInt(el.getAttribute('data-idx'));
+      if (confirm(`「${userEntries[idx].keyword}」を削除しますか？`)) {
+        userEntries.splice(idx, 1);
+        saveUserEntries(userEntries);
+        rebuildDictionary();
+        renderUserList();
+        updateUserCount();
+      }
+    });
+  });
+}
+
+document.getElementById('btnSubmit').addEventListener('click', () => {
+  const saga    = document.getElementById('inSaga').value.trim();
+  const keyword = document.getElementById('inKeyword').value.trim();
+  const std     = document.getElementById('inStd').value.trim();
+  const meaning = document.getElementById('inMeaning').value.trim();
+  const example = document.getElementById('inExample').value.trim();
+  const stdKeysRaw = document.getElementById('inStdKeys').value.trim();
+
+  if (!saga || !keyword || !std) {
+    alert('佐賀弁フレーズ・キーワード・標準語訳は必須です');
+    return;
+  }
+
+  const stdKeys = stdKeysRaw ? stdKeysRaw.split(/[,、]/).map(s=>s.trim()).filter(Boolean) : [std];
+
+  const newEntry = {
+    saga, keyword, std, meaning, example, stdKeys,
+    tags: ['ユーザー追加'], _user: true
+  };
+
+  userEntries.push(newEntry);
+  saveUserEntries(userEntries);
+  rebuildDictionary();
+
+  // フォームリセット
+  ['inSaga','inKeyword','inStd','inMeaning','inExample','inStdKeys'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+
+  renderUserList();
+  updateUserCount();
+  alert(`「${keyword}」を追加しました！`);
+});
+
+// 初期描画
+render();
+</script>
+</body>
+</html>
